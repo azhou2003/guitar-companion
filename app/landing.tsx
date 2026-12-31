@@ -76,7 +76,6 @@ export function Landing({ offline }: { offline: boolean }) {
           <div className="landing-art-caption">
             <span /> Tuner preview
           </div>
-          <Head layout={0} active={-1} />
           <Meter
             note="E₂"
             cents={0}
@@ -84,6 +83,7 @@ export function Landing({ offline }: { offline: boolean }) {
             listening={false}
             turn={0}
           />
+          <Head layout={0} active={-1} />
         </div>
       </section>
 

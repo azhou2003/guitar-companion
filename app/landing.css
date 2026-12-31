@@ -139,6 +139,7 @@
   position: relative;
   display: grid;
   justify-items: center;
+  gap: 8px;
   border-radius: 18px;
   padding: 20px 16px 18px;
   background:
@@ -159,13 +160,12 @@
 
 .landing-art > svg {
   width: 100%;
-  height: clamp(146px, 23vw, 250px);
+  height: clamp(126px, calc(23vw - 20px), 230px);
   filter: drop-shadow(0 8px 7px #152d27bc);
 }
 
 .landing-art .meter {
   width: min(85%, 232px);
-  margin-top: -5px;
 }
 
 .landing-platform h3 svg {
@@ -229,7 +229,7 @@
   }
 
   .landing-art > svg {
-    height: clamp(140px, 37vw, 190px);
+    height: clamp(120px, calc(37vw - 20px), 170px);
   }
 }
 
