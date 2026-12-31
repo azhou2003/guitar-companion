@@ -453,13 +453,7 @@ export function Meter({
   );
 }
 
-export function Clock({
-  angle = 20,
-  bpm = 80,
-}: {
-  angle?: number;
-  bpm?: number;
-}) {
+export function Clock({ angle = 20, bpm }: { angle?: number; bpm?: number }) {
   const id = useId();
   const finish = (name: string) => `url(#${id}-${name})`;
   const scaleY = (tempo: number) => 39 + (tempo - 40) * 0.76;
@@ -627,16 +621,18 @@ export function Clock({
         stroke="#351909"
       />
       <rect x="104" y="240" width="92" height="19" rx="2" fill="#321c11" />
-      <text
-        x="150"
-        y="255"
-        textAnchor="middle"
-        fontFamily="Lobster, cursive"
-        fontSize="16"
-        fill="#f4d08c"
-      >
-        Surfside
-      </text>
+      {bpm !== undefined && (
+        <text
+          x="150"
+          y="255"
+          textAnchor="middle"
+          fontFamily="Lobster, cursive"
+          fontSize="15"
+          fill="#f4d08c"
+        >
+          Metronome
+        </text>
+      )}
       <use href={`#${id}-screw`} x="111" y="249" />
       <use href={`#${id}-screw`} x="189" y="249" />
       <g
@@ -651,7 +647,7 @@ export function Clock({
         <rect x="149" y="7" width="8" height="215" fill="#0006" stroke="none" />
         <rect x="147" y="3" width="6" height="216" rx="2" />
         <path d="M149 6V215" stroke="#fff2ca" opacity=".7" />
-        <g transform={`translate(150 ${scaleY(bpm)})`}>
+        <g transform={`translate(150 ${scaleY(bpm ?? 80)})`}>
           <path d="M-19 -10H23L18 17H-13Z" fill="#0006" stroke="none" />
           <path d="M-21 -13H21L15 13H-15Z" />
           <rect x="-22" y="-14" width="44" height="5" rx="1" />
