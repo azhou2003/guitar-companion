@@ -1012,6 +1012,19 @@ strong {
     border-radius: 0;
   }
 }
+/* iOS standalone web apps can start with a dynamic viewport shorter than the
+   screen by the status-bar height. A 100vh root makes iOS grow the viewport
+   to fill the screen; browser tabs keep the dynamic viewport instead. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html:has(.tool-app),
+  body:has(.tool-app) {
+    height: 100vh;
+  }
+}
+html[data-standalone]:has(.tool-app),
+html[data-standalone] body:has(.tool-app) {
+  height: 100vh;
+}
 @media (width > 520px) and (pointer: coarse) {
   article {
     /* Keep the controls phone-sized while the case and bars reach both edges. */
