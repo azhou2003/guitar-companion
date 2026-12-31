@@ -234,8 +234,7 @@ button svg {
 }
 footer {
   flex-shrink: 0;
-  height: calc(clamp(70px, 21cqw, 94px) + var(--bottom));
-  padding-bottom: var(--bottom);
+  height: max(clamp(70px, 21cqw, 94px), calc(16cqw + 8px + var(--bottom)));
   padding-inline: max(var(--gutter), var(--left))
     max(var(--gutter), var(--right));
   background: var(--bar);
@@ -247,6 +246,7 @@ footer {
 }
 footer button {
   height: 100%;
+  padding-bottom: var(--bottom);
   flex: 1;
   flex-direction: column;
   gap: 2px;
@@ -990,28 +990,37 @@ strong {
     width: 100%;
   }
 }
-@media (max-width: 520px), (max-height: 520px) and (pointer: coarse) {
-  html {
+@media (max-width: 520px), (pointer: coarse) {
+  html:has(.tool-app),
+  body:has(.tool-app) {
     background: #30786f;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .tool-app {
+    position: fixed;
+    inset: 0;
+    margin-inline: auto;
   }
   article {
     --top: env(safe-area-inset-top, 0px);
     --bottom: env(safe-area-inset-bottom, 0px);
     --left: env(safe-area-inset-left, 0px);
     --right: env(safe-area-inset-right, 0px);
-    height: 100vh;
-    height: 100dvh;
+    height: 100%;
     border: none;
     border-radius: 0;
   }
 }
-@media (width > 520px) and (max-height: 520px) and (pointer: coarse) {
+@media (width > 520px) and (pointer: coarse) {
   article {
     /* Keep the controls phone-sized while the case and bars reach both edges. */
     --gutter: calc((100vw - 100cqw) / 2);
     width: 100vw;
     margin-inline: calc(-1 * var(--gutter));
   }
+}
+@media (width > 520px) and (max-height: 520px) and (pointer: coarse) {
   .screen {
     --gutter: 0px;
     padding-inline: max(5.5cqw, var(--left)) max(5.5cqw, var(--right));
