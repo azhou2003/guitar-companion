@@ -267,7 +267,7 @@ test("only the routine list scrolls when it contains many exercises", async ({
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
-test("live pitch tracks all six strings, gates direction and releases the microphone", async ({
+test("live pitch tracks all six strings, shows peg direction and releases the microphone", async ({
   page,
 }) => {
   await wireMicrophone(page);
@@ -298,10 +298,6 @@ test("live pitch tracks all six strings, gates direction and releases the microp
     "aria-label",
     /E₂, −20 cents, Raise pitch/,
   );
-  await expect(page.locator(".object [stroke-dashoffset]")).toHaveCount(0);
-  await page.locator(".pick-shape").click();
-  await dialog.getByRole("switch", { name: "Matches my guitar" }).click();
-  await dialog.getByText("Done").click();
   await expect(page.locator(".object [stroke-dashoffset]")).toHaveAttribute(
     "stroke-dashoffset",
     "0",
@@ -315,6 +311,10 @@ test("live pitch tracks all six strings, gates direction and releases the microp
     "aria-label",
     /Lower pitch, top edge toward/,
   );
+  await page.locator(".pick-shape").click();
+  await dialog.getByRole("switch", { name: "Reverse direction" }).click();
+  await dialog.getByText("Done").click();
+  await expect(meter).toHaveAttribute("aria-label", /Lower pitch, top edge away/);
   await page.evaluate(() => window.playIntoMic([40], -6));
   await expect(page.locator(".meter")).toHaveAttribute(
     "aria-label",

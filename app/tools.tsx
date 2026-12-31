@@ -187,8 +187,8 @@ function MicProblem({ error, close }: { error: MicError; close: () => void }) {
 }
 
 type TunerSettings = { layout: number; manual: number; string: number };
-type Winding = { reverse: boolean; confirmed: boolean };
-const defaultWinding = { reverse: false, confirmed: false };
+type Winding = { reverse: boolean };
+const defaultWinding = { reverse: false };
 const inRange = (value: unknown, min: number, max: number) =>
   typeof value === "number" &&
   Number.isInteger(value) &&
@@ -204,12 +204,7 @@ const validTuner = (v: unknown): v is TunerSettings =>
 const validWinding = (v: unknown): v is Winding[] =>
   Array.isArray(v) &&
   v.length === 3 &&
-  v.every(
-    (item) =>
-      record(item) &&
-      typeof item.reverse === "boolean" &&
-      typeof item.confirmed === "boolean",
-  );
+  v.every((item) => record(item) && typeof item.reverse === "boolean");
 const shapes = ["3 + 3", "Six inline", "Reverse"];
 
 export function Tuner() {
@@ -225,7 +220,7 @@ export function Tuner() {
     validWinding,
     ":winding-v1",
   );
-  const { reverse, confirmed } = windings[layout];
+  const { reverse } = windings[layout];
   const [open, show] = useState(false),
     [example, setExample] = useState(0),
     [tuned, setTuned] = useState<number[]>([]);
@@ -240,9 +235,7 @@ export function Tuner() {
   const inTune = cents !== null && Math.abs(cents) <= 5;
   const eligibleTurn = cents !== null && !inTune && Math.abs(cents) <= 200;
   const turn =
-    eligibleTurn && confirmed && !open
-      ? Math.sign(cents) * (reverse ? -1 : 1)
-      : 0;
+    eligibleTurn && !open ? Math.sign(cents) * (reverse ? -1 : 1) : 0;
   const status =
     cents === null
       ? ""
@@ -347,19 +340,14 @@ export function Tuner() {
           <Switch
             label="Reverse direction"
             checked={reverse}
-            onChange={() => calibrate({ reverse: !reverse, confirmed: false })}
+            onChange={() => calibrate({ reverse: !reverse })}
           />
           <small>
             Raise {notes[example]}: roll the top edge{" "}
-            {reverse ? "toward" : "away from"} you. Tap each peg and check that
-            the illustrated turn tightens its string on your guitar. If any peg
-            differs, leave the match off.
+            {reverse ? "toward" : "away from"} you. Tap a peg to preview its turn.
+            If your guitar’s pegs tighten in the opposite direction, use Reverse
+            direction.
           </small>
-          <Switch
-            label="Matches my guitar"
-            checked={confirmed}
-            onChange={() => calibrate({ reverse, confirmed: !confirmed })}
-          />
           <button className="primary" onClick={() => show(false)}>
             Done
           </button>
