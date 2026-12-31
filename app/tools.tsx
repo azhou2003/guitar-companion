@@ -443,7 +443,7 @@ export function Metronome() {
         onChange={(e) => changeTempo(e.target.valueAsNumber)}
       />
       <div className="object" style={{ transitionDuration: `${60 / tempo}s` }}>
-        <Clock bpm={tempo} angle={running ? (beat?.swing ?? 0) : 0} />
+        <Clock bpm={tempo} angle={running ? beat?.swing : undefined} />
       </div>
       <div className="beats">
         {Array.from({ length: count }, (_, i) => (
