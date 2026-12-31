@@ -4,6 +4,7 @@ import "@fontsource/lobster/latin-400.css";
 import "@fontsource/caveat/latin-600.css";
 import "@fontsource/caveat/latin-700.css";
 import "./style.css";
+import "./landing.css";
 export const metadata = {
   title: "Guitar Companion",
   description:

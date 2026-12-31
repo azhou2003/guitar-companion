@@ -114,18 +114,28 @@ function useSaved<T>(
   key: string,
   initial: T,
   valid: (value: unknown) => value is T,
+  previousSuffix?: string,
 ) {
   const [value, set] = useState(initial);
   const [available, setAvailable] = useState(true);
   useEffect(() => {
     try {
-      const prior = localStorage.getItem(key);
+      let prior = localStorage.getItem(key);
+      if (prior === null && previousSuffix) {
+        // The two namespaced preferences predate the current app name.
+        for (let index = 0; index < localStorage.length; index++) {
+          const previousKey = localStorage.key(index);
+          if (!previousKey?.endsWith(previousSuffix)) continue;
+          prior = localStorage.getItem(previousKey);
+          break;
+        }
+      }
       const stored: unknown = prior === null ? undefined : JSON.parse(prior);
       if (valid(stored)) set(stored);
     } catch (error) {
       if (!(error instanceof SyntaxError)) setAvailable(false);
     }
-  }, [key, valid]);
+  }, [key, valid, previousSuffix]);
   return [
     value,
     (v: T) => {
@@ -214,9 +224,10 @@ export function Tuner() {
   );
   const { layout, manual, string } = settings;
   const [windings, saveWinding] = useSaved(
-    "surfside:winding-v1",
+    "guitar-companion:winding-v1",
     shapes.map(() => defaultWinding),
     validWinding,
+    ":winding-v1",
   );
   const { reverse, confirmed } = windings[layout];
   const [open, show] = useState(false),
@@ -530,7 +541,7 @@ const boolean = (value: unknown): value is boolean =>
 export function Chords() {
   const [root, pick] = useState(0),
     [minor, quality] = useState(0),
-    [left, mirror] = useSaved("surfside:left", false, boolean),
+    [left, mirror] = useSaved("guitar-companion:left", false, boolean, ":left"),
     [panel, show] = useState<"chord" | "guide" | null>(null);
   const input = useChordInput(root, !!minor);
   const playback = useStrum();

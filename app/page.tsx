@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Chords, Metronome, Practice, Tuner } from "./tools";
 import { Head, Clock } from "./art";
+import { Landing } from "./landing";
 import { useOfflineReady } from "./offline";
 
 const tools = ["Tuner", "Metronome", "Chords", "Practice"] as const;
@@ -25,21 +26,35 @@ function Mini({ tool }: { tool: Tool }) {
 }
 
 export default function Page() {
-  const [view, change] = useState<Tool>("Tuner");
+  const [view, change] = useState<Tool | null>(null);
   const offline = useOfflineReady();
   useEffect(() => {
+    const display = window.matchMedia("(display-mode: standalone)");
     function sync() {
+      const standalone =
+        display.matches ||
+        (navigator as Navigator & { standalone?: boolean }).standalone;
       change(
         tools.find((tool) => location.hash === "#" + tool.toLowerCase()) ??
-          "Tuner",
+          (standalone || new URLSearchParams(location.search).has("app")
+            ? "Tuner"
+            : null),
       );
     }
     sync();
     window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+    window.addEventListener("pageshow", sync);
+    display.addEventListener("change", sync);
+    return () => {
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener("pageshow", sync);
+      display.removeEventListener("change", sync);
+    };
   }, []);
+  if (!view) return <Landing offline={offline} />;
+
   return (
-    <main data-offline-ready={offline}>
+    <main className="tool-app" data-offline-ready={offline}>
       <article aria-label="Guitar Companion">
         <h1 className="title">
           <i />
