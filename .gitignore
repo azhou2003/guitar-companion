@@ -1,0 +1,12 @@
+[Rr][Ee][Qq][Uu][Ii][Rr][Ee][Mm][Ee][Nn][Tt][Ss]*
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+.env*
+test-results/
+playwright-report/
+surfside-handoff.zip

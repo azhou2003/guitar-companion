@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="sea" x2=".3" y2="1">
+      <stop stop-color="#85cabc"/><stop offset="1" stop-color="#216d67"/>
+    </linearGradient>
+    <linearGradient id="wood" x2="1" y2=".2">
+      <stop stop-color="#782216"/><stop offset=".48" stop-color="#de5032"/><stop offset="1" stop-color="#8c2517"/>
+    </linearGradient>
+    <linearGradient id="pearl" x2=".9" y2=".35">
+      <stop stop-color="#ad9e7e"/><stop offset=".45" stop-color="#fffbea"/><stop offset="1" stop-color="#d1bc93"/>
+    </linearGradient>
+    <g id="key" stroke="#462c23" stroke-width=".75">
+      <rect x="22" y="-3" width="22" height="6" fill="url(#pearl)"/>
+      <rect x="35" y="-8" width="12" height="16" rx="4" fill="url(#pearl)"/>
+      <circle cx="19" r="6" fill="url(#pearl)"/>
+      <circle cx="19" r="2.5" fill="#614734"/>
+    </g>
+    <g id="row">
+      <use href="#key"/><use href="#key" y="21"/><use href="#key" y="42"/>
+    </g>
+  </defs>
+  <rect width="128" height="128" fill="url(#sea)"/>
+  <g transform="translate(64 31) rotate(15)">
+    <path d="M-16 118V72Q-16 61-27 54L-31-9Q-17-8 0-22Q17-8 31-9L27 54Q16 61 16 72V118" stroke="#19372d" stroke-width="6" fill="url(#wood)"/>
+    <path d="M-16 118V72Q-16 61-27 54L-31-9Q-17-8 0-22Q17-8 31-9L27 54Q16 61 16 72V118" stroke="#ffe7a9" stroke-width="2" fill="none"/>
+    <path d="M0 -12L6 2L0 17L-6 2Z" fill="#ffefc3"/>
+    <path d="M-19 0L-2 72V118M-19 21L-7 72V118M-19 42L-12 72V118M19 0L2 72V118M19 21L7 72V118M19 42L12 72V118" fill="none" stroke="#fff2c7" stroke-width="1.4"/>
+    <use href="#row"/><use href="#row" transform="scale(-1 1)"/>
+    <rect x="-17" y="70" width="34" height="6" rx="1" fill="url(#pearl)"/>
+  </g>
+  <path d="M0 0H128V40Q68 67 0 42Z" fill="#fff" opacity=".11"/>
+</svg>
