@@ -2,12 +2,25 @@ import { useEffect, useRef, useState } from "react";
 import { frequency } from "./listening";
 import { openStrings } from "./tuner";
 
-let audio: AudioContext | undefined;
-
-async function output() {
-  audio ??= new AudioContext();
-  await audio.resume();
-  return audio;
+// A resumed context can report "running" even while its clock is frozen.
+async function wake(context: AudioContext) {
+  const before = context.currentTime;
+  let timer: number | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(reject, 1000);
+  });
+  try {
+    await Promise.race([context.resume(), timeout]);
+    while (context.currentTime === before) {
+      await Promise.race([
+        new Promise<void>((resolve) => window.setTimeout(resolve, 16)),
+        timeout,
+      ]);
+    }
+    if (context.state !== "running") throw new Error("Audio interrupted");
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function voice(
@@ -36,11 +49,23 @@ function voice(
 }
 
 function usePlayback() {
+  const audio = useRef<AudioContext | null>(null);
   const generation = useRef(0);
   const playing = useRef<(() => void) | null>(null);
+  const [pending, setPending] = useState(false);
+  const delay = useRef<number | undefined>(undefined);
   const [error, setError] = useState(false);
+  function discard() {
+    const context = audio.current;
+    audio.current = null;
+    if (context && context.state !== "closed")
+      void context.close().catch(() => {});
+  }
   function stop() {
     generation.current++;
+    clearTimeout(delay.current);
+    setPending(false);
+    setError(false);
     playing.current?.();
     playing.current = null;
   }
@@ -49,37 +74,52 @@ function usePlayback() {
   ) {
     stop();
     const request = generation.current;
-    setError(false);
-    try {
-      const context = await output();
-      if (request !== generation.current || document.hidden) return;
-      const bus = context.createGain();
-      bus.connect(context.destination);
-      playing.current = () => bus.disconnect();
-      const finish = play(context, bus);
-      playing.current = () => {
-        bus.disconnect();
-        if (finish) finish();
-      };
-    } catch {
-      if (request !== generation.current) return;
-      stop();
-      setError(true);
+    const tool = location.hash;
+    delay.current = window.setTimeout(() => setPending(true), 200);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const context = (audio.current ??= new AudioContext());
+        await wake(context);
+        if (request !== generation.current) return;
+        clearTimeout(delay.current);
+        setPending(false);
+        // Navigation updates the hash before React unmounts this tool.
+        if (document.hidden || location.hash !== tool) return;
+        const bus = context.createGain();
+        bus.connect(context.destination);
+        playing.current = () => bus.disconnect();
+        const finish = play(context, bus);
+        playing.current = () => {
+          bus.disconnect();
+          if (finish) finish();
+        };
+        return;
+      } catch {
+        if (request !== generation.current) return;
+        discard();
+        if (playing.current) break;
+      }
     }
+    stop();
+    setError(true);
   }
   useEffect(() => {
-    function hide() {
-      if (document.hidden) stop();
+    function release() {
+      stop();
+      discard();
     }
+    const hide = () => {
+      if (document.hidden) release();
+    };
     document.addEventListener("visibilitychange", hide);
-    window.addEventListener("pagehide", stop);
+    window.addEventListener("pagehide", release);
     return () => {
       document.removeEventListener("visibilitychange", hide);
-      window.removeEventListener("pagehide", stop);
-      stop();
+      window.removeEventListener("pagehide", release);
+      release();
     };
   }, []);
-  return { start, stop, error };
+  return { start, stop, error, pending };
 }
 
 export function useStrum() {
@@ -134,7 +174,7 @@ export function useMetronome(
   }, []);
 
   function toggle() {
-    if (running) {
+    if (running || playback.pending) {
       playback.stop();
       setRunning(false);
       return;
@@ -204,5 +244,11 @@ export function useMetronome(
       };
     });
   }
-  return { running, beat, toggle, error: playback.error };
+  return {
+    running,
+    beat,
+    toggle,
+    error: playback.error,
+    pending: playback.pending,
+  };
 }

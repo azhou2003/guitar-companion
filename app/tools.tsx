@@ -344,9 +344,9 @@ export function Tuner() {
           />
           <small>
             Raise {notes[example]}: roll the top edge{" "}
-            {reverse ? "toward" : "away from"} you. Tap a peg to preview its turn.
-            If your guitar’s pegs tighten in the opposite direction, use Reverse
-            direction.
+            {reverse ? "toward" : "away from"} you. Tap a peg to preview its
+            turn. If your guitar’s pegs tighten in the opposite direction, use
+            Reverse direction.
           </small>
           <button className="primary" onClick={() => show(false)}>
             Done
@@ -365,7 +365,7 @@ export function Metronome() {
   const compound = ["6/8", "9/8", "12/8"].includes(meter),
     div = compound ? 3 : 1,
     count = parseInt(meter) / div;
-  const { running, beat, toggle, error } = useMetronome(
+  const { running, beat, toggle, error, pending } = useMetronome(
     tempo,
     meter,
     div,
@@ -448,8 +448,8 @@ export function Metronome() {
           <ChevronDown size={19} />
         </button>
         <button className="primary" onClick={toggle}>
-          {running ? <Square /> : <Play />}
-          {running ? "Stop" : "Start"}
+          {running || pending ? <Square /> : <Play />}
+          {pending ? "Cancel" : running ? "Stop" : "Start"}
         </button>
       </div>
       {choosing && (
@@ -485,9 +485,11 @@ export function Metronome() {
           </div>
         </Panel>
       )}
-      {error && (
+      {(error || pending) && (
         <div role="status" className="notice">
-          Audio unavailable. Try again.
+          {pending
+            ? "Starting audio…"
+            : "Audio unavailable. Tap Start to retry."}
         </div>
       )}
     </>
@@ -707,7 +709,7 @@ export function Chords() {
           onChange={() => mirror(!left)}
         />
       </div>
-      {(checking || input.result || playback.error) && (
+      {(checking || input.result || playback.error || playback.pending) && (
         <div className="notice" role="status">
           {input.state === "requesting"
             ? "Opening microphone…"
@@ -719,7 +721,9 @@ export function Chords() {
                   ? `That sounded like a different chord. Try ${name} again.`
                   : input.result === "unclear"
                     ? "Couldn’t hear a clear chord. Try a steady strum in a quiet room."
-                    : "Audio unavailable. Try again."}
+                    : playback.pending
+                      ? "Starting audio…"
+                      : `Audio unavailable. Tap Play ${name} to retry.`}
         </div>
       )}
       <div className="chord-actions">
@@ -727,12 +731,13 @@ export function Chords() {
           className="plate"
           disabled={checking}
           onClick={() => {
+            if (playback.pending) return playback.stop();
             input.reset();
             void playback.strum(positions, base);
           }}
         >
-          <Volume2 />
-          Play {name}
+          {playback.pending ? <Square /> : <Volume2 />}
+          {playback.pending ? "Cancel" : `Play ${name}`}
         </button>
         <button
           className="primary"

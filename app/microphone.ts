@@ -92,7 +92,17 @@ export function useMicrophone(
       if (current.current !== release) return;
       setState("listening");
       const opened = performance.now();
+      const clock = context;
+      let lastTime = clock.currentTime;
+      let advanced = opened;
       timer = window.setInterval(() => {
+        if (clock.currentTime !== lastTime) {
+          lastTime = clock.currentTime;
+          advanced = performance.now();
+        } else if (performance.now() - advanced > 2000) {
+          fail("unavailable");
+          return;
+        }
         if (!callback.current(analyser, performance.now() - opened)) stop();
       }, 65);
     } catch (cause) {
