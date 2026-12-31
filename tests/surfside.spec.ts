@@ -77,6 +77,9 @@ test("live pitch tracks all six strings, gates direction and releases the microp
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.evaluate(() => localStorage.setItem("demoWinding2", "true"));
+  await expect(
+    page.getByRole("button", { name: "Headstock settings" }),
+  ).toHaveCount(0);
   await page.locator(".pick-shape").click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Six inline", exact: true }).click();
@@ -89,17 +92,15 @@ test("live pitch tracks all six strings, gates direction and releases the microp
   await page.reload();
   await expect(page.locator(".pick-shape")).toContainText("Reverse");
   await page.getByText("Start tuning").click();
-  const hint = page.locator(".screen > .tuner-hint");
-  await expect(hint).toHaveText("Pluck a string");
-  await expect(page.locator(".meter")).not.toContainText("Pluck a string");
-  await page.evaluate(() => window.playIntoMic([80]));
-  await expect(hint).toHaveText("Hold one note");
+  const meter = page.locator(".meter");
+  await expect.poll(() => page.evaluate(() => window.micTracks.length)).toBe(1);
+  await expect(meter).toHaveAttribute("aria-label", "—");
+  await expect(page.getByText("Pluck a string")).toHaveCount(0);
   await page.evaluate(() => window.playIntoMic([40], -20));
   await expect(page.locator(".meter")).toHaveAttribute(
     "aria-label",
     /E₂, −20 cents, Raise pitch/,
   );
-  await expect(hint).toBeEmpty();
   await expect(page.locator(".object [stroke-dashoffset]")).toHaveCount(0);
   await page.locator(".pick-shape").click();
   await dialog.getByRole("switch", { name: "Matches my guitar" }).click();
@@ -129,8 +130,12 @@ test("live pitch tracks all six strings, gates direction and releases the microp
   );
   await expect(page.locator(".object [stroke-dashoffset]")).toHaveCount(0);
   await page.evaluate(() => window.playIntoMic([42]));
-  await expect(hint).toHaveText("Try Manual");
+  await expect(meter).toHaveAttribute("aria-label", "F♯₂");
   await expect(page.locator(".object [aria-pressed=true]")).toHaveCount(0);
+  await expect(page.getByText("Try Manual")).toHaveCount(0);
+  await page.evaluate(() => window.playIntoMic([80]));
+  await expect(meter).toHaveAttribute("aria-label", "—");
+  await expect(page.getByText("Hold one note")).toHaveCount(0);
   for (const [midi, note] of [
     [40, "E₂"],
     [45, "A₂"],
@@ -154,7 +159,7 @@ test("live pitch tracks all six strings, gates direction and releases the microp
     page.getByRole("button", { name: /A₂, top edge/ }),
   ).toHaveAttribute("aria-pressed", "true");
   await page.evaluate(() => window.playIntoMic([]));
-  await expect(hint).toHaveText("Pluck a string");
+  await expect(meter).toHaveAttribute("aria-label", "A₂, target A₂");
   await expect(page.locator(".object [stroke-dashoffset]")).toHaveCount(0);
   await page.getByText("Stop tuning").click();
   await expect
@@ -212,6 +217,7 @@ test("tempo controls, meter groups and leaving playback", async ({ page }) => {
   expect(faster[2].at - faster[1].at).toBeCloseTo(1 / 3, 3);
 
   await page.locator(".signature").click();
+  await expect(page.getByText(/Large dots mark/)).toHaveCount(0);
   await page.getByText("6/8").click();
   await expect(page.locator(".beats b")).toHaveCount(2);
   const compoundStart = await page.evaluate(() => window.clicks.length);
@@ -406,7 +412,9 @@ test("a complete production cache relaunches the four tools offline", async ({
   await expect(offline.locator(".beats .lit")).toHaveCount(1);
   await offline.locator("footer").getByText("Tuner").click();
   await offline.getByText("Start tuning").click();
-  await expect(offline.locator(".tuner-hint")).toHaveText("Pluck a string");
+  await expect
+    .poll(() => offline.evaluate(() => window.micTracks.at(-1)?.readyState))
+    .toBe("live");
   await offline.evaluate(() => window.playIntoMic([45]));
   await expect(
     offline.getByRole("button", { name: "A₂, in tune" }),

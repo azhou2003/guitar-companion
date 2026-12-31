@@ -12,7 +12,6 @@ import {
   Plus,
   Trash2,
   Timer,
-  Settings2,
   X,
 } from "lucide-react";
 import { Head, Meter, Clock, notes } from "./art";
@@ -251,16 +250,6 @@ export function Tuner() {
     eligibleTurn && confirmed && !open
       ? Math.sign(cents) * (reverse ? -1 : 1)
       : 0;
-  const hint =
-    input.state === "requesting"
-      ? "Opening mic"
-      : input.reading === "unstable"
-        ? "Hold one note"
-        : pitch === null
-          ? "Pluck a string"
-          : cents === null
-            ? "Try Manual"
-            : "";
   const status =
     cents === null
       ? ""
@@ -291,19 +280,7 @@ export function Tuner() {
   }
   return (
     <>
-      <button
-        className="settings"
-        aria-label="Headstock settings"
-        onClick={() => show(true)}
-      >
-        <Settings2 size={19} />
-      </button>
       {input.error && <MicProblem error={input.error} close={input.dismiss} />}
-      {running && (
-        <div className="notice tuner-hint" role="status">
-          {hint}
-        </div>
-      )}
       <Meter
         cents={cents}
         note={
@@ -530,7 +507,6 @@ export function Metronome() {
               </button>
             ))}
           </div>
-          <small>Large dots mark the start of each beat group.</small>
         </Panel>
       )}
       {error && (
