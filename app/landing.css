@@ -1,0 +1,240 @@
+.landing {
+  --cream: #f7f0df;
+  --forest: #173d37;
+  --teal: #255d53;
+  --clay: #ae3c28;
+  width: min(100%, 1160px);
+  padding: max(20px, env(safe-area-inset-top))
+    max(clamp(18px, 5vw, 52px), env(safe-area-inset-right))
+    max(44px, env(safe-area-inset-bottom))
+    max(clamp(18px, 5vw, 52px), env(safe-area-inset-left));
+  align-self: start;
+  color: var(--forest);
+}
+
+.landing-header,
+.landing-brand,
+.landing-header-link,
+.landing-actions,
+.landing-cta,
+.landing-try,
+.landing-art-caption,
+.landing-platform h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.landing-header {
+  justify-content: space-between;
+  padding-block: 4px 18px;
+  font-weight: 700;
+}
+
+.landing-mark {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 11px;
+  background: var(--forest);
+  color: var(--cream);
+}
+
+.landing a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+
+.landing-header-link {
+  text-decoration: none;
+}
+
+.landing-header-link:hover,
+.landing-try:hover {
+  text-decoration: underline;
+}
+
+.landing-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 60px);
+  padding: clamp(24px, 5vw, 58px);
+  background: #f7edda;
+  border: 1px solid #d9c7a7;
+  border-radius: 28px;
+  box-shadow: 0 12px 30px #4d321212;
+}
+
+.landing-label,
+.landing-art-caption {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-size: 11px;
+}
+
+.landing-label {
+  color: var(--teal);
+  margin: 0 0 12px;
+}
+
+.landing h1,
+.landing h2 {
+  font-family: Lobster, cursive;
+  font-weight: 400;
+}
+
+.landing h1 {
+  font-size: clamp(43px, 7.8vw, 102px);
+  line-height: 0.98;
+}
+
+.landing h1 span {
+  color: var(--clay);
+}
+
+.landing-lede {
+  max-width: 34ch;
+  margin: 22px 0;
+  line-height: 1.55;
+  font-size: clamp(15px, 1.8vw, 19px);
+  color: #3f5148;
+}
+
+.landing-actions {
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.landing-byline {
+  margin: 16px 0 0;
+  color: var(--teal);
+  font-size: 12px;
+}
+
+.landing .landing-cta {
+  width: fit-content;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 9px;
+  background: var(--clay);
+  color: #fff9ec;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.landing .landing-cta:hover {
+  background: #8e2c1c;
+}
+
+.landing-try {
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.landing-art {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  border-radius: 18px;
+  padding: 20px 16px 18px;
+  background:
+    repeating-linear-gradient(90deg, #ffffff12 0 1px, transparent 1px 32px),
+    radial-gradient(ellipse at 50% 45%, #42887a, #1a4840 80%);
+  box-shadow:
+    inset 0 0 0 1px #143e37,
+    inset 0 0 0 5px #e5d8b520;
+  color: #fff1cb;
+}
+
+.landing-art-caption span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fb9076;
+}
+
+.landing-art > svg {
+  width: 100%;
+  height: clamp(146px, 23vw, 250px);
+  filter: drop-shadow(0 8px 7px #152d27bc);
+}
+
+.landing-art .meter {
+  width: min(85%, 232px);
+  margin-top: -5px;
+}
+
+.landing-platform h3 svg {
+  color: var(--teal);
+  flex-shrink: 0;
+}
+
+.landing-install {
+  margin-top: clamp(30px, 6vw, 64px);
+  scroll-margin-top: 18px;
+}
+
+.landing h2 {
+  margin: 0;
+  font-size: clamp(29px, 4.4vw, 52px);
+  line-height: 1.08;
+}
+
+.landing-install > p:not(.landing-label) {
+  margin: 10px 0 22px;
+  font-size: 16px;
+  color: #3f5148;
+}
+
+.landing-platforms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.landing-platform {
+  padding: clamp(15px, 3vw, 26px);
+  border: 1px solid #d9c7a7;
+  border-radius: 16px;
+  background: #fffaed;
+}
+
+.landing-platform h3 {
+  font-size: 19px;
+}
+
+.landing-platform ol {
+  margin: 12px 0 0;
+  padding-inline-start: 20px;
+  line-height: 1.7;
+}
+
+.landing-platform .landing-cta {
+  margin-top: 14px;
+}
+
+@media (display-mode: standalone) {
+  .landing {
+    display: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .landing-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-art > svg {
+    height: clamp(140px, 37vw, 190px);
+  }
+}
+
+@media (max-width: 500px) {
+  .landing-platforms {
+    grid-template-columns: 1fr;
+  }
+}

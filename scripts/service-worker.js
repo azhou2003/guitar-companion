@@ -1,5 +1,5 @@
 /* global VERSION, PATHS */
-const PREFIX = "surfside-";
+const PREFIX = "guitar-companion-";
 const CACHE = PREFIX + VERSION;
 const assets = new Set(PATHS);
 let repair;

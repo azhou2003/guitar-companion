@@ -47,6 +47,27 @@ async function wireMicrophone(page: Page) {
   });
 }
 
+test("the browser landing page offers install instructions and opens the tools", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Guitar Companion." }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Install the app" }).click();
+  await expect(page).toHaveURL(/#install$/);
+  await expect(
+    page.getByRole("heading", { name: "iPhone & iPad" }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Android" })).toBeVisible();
+  await page.getByRole("link", { name: "Try in browser" }).click();
+  await expect(page.getByRole("heading", { name: "Tuner" })).toBeVisible();
+  await page.goBack();
+  await expect(
+    page.getByRole("heading", { name: "Guitar Companion." }),
+  ).toBeVisible();
+});
+
 for (const [width, height] of [
   [320, 568],
   [393, 852],
@@ -54,7 +75,7 @@ for (const [width, height] of [
 ]) {
   test(`phone layout at ${width} × ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.goto("/");
+    await page.goto("/#tuner");
     await page.evaluate(() => document.fonts.ready);
     for (const view of ["Tuner", "Metronome", "Chords", "Practice"]) {
       await page.locator("footer").getByText(view).click();
@@ -78,7 +99,7 @@ for (const { width, height, top, bottom, side } of [
     page,
   }) => {
     await page.setViewportSize({ width, height });
-    await page.goto("/");
+    await page.goto("/#tuner");
     await expect(
       page.locator('meta[name="apple-mobile-web-app-status-bar-style"]'),
     ).toHaveAttribute("content", "black-translucent");
@@ -178,7 +199,7 @@ test("live pitch tracks all six strings, gates direction and releases the microp
 }) => {
   await wireMicrophone(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/#tuner");
   await page.evaluate(() => localStorage.setItem("demoWinding2", "true"));
   await expect(
     page.getByRole("button", { name: "Headstock settings" }),
@@ -437,7 +458,7 @@ test("permission denial and unavailable input offer actionable messages", async 
       );
     };
   });
-  await page.goto("/");
+  await page.goto("/#tuner");
   await page.getByText("Start tuning").click();
   await expect(
     page.getByRole("dialog", { name: "Microphone off" }),
@@ -498,11 +519,17 @@ test("a complete production cache relaunches the four tools offline", async ({
   await context.setOffline(true);
   const offline = await context.newPage();
   await wireMicrophone(offline);
-  await offline.goto("/#practice");
+  // Emulate an iOS home-screen launch at the manifest's entry URL.
+  await offline.addInitScript(() =>
+    Object.defineProperty(navigator, "standalone", { value: true }),
+  );
+  await offline.goto(manifest.start_url);
   await expect(offline.locator("main")).toHaveAttribute(
     "data-offline-ready",
     "true",
   );
+  await expect(offline.getByRole("heading", { name: "Tuner" })).toBeVisible();
+  await offline.locator("footer").getByText("Practice").click();
   await expect(offline.getByText("Warm-up")).toBeVisible();
   await offline.locator("footer").getByText("Chords").click();
   await expect(offline.locator(".neck")).toBeVisible();

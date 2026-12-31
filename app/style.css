@@ -38,7 +38,7 @@ button:active {
 button:disabled {
   opacity: 0.55;
 }
-main {
+.tool-app {
   width: min(100%, clamp(330px, 45dvh, 430px));
   container-type: inline-size;
 }
@@ -986,7 +986,7 @@ strong {
   flex-basis: 80%;
 }
 @media (max-width: 520px) {
-  main {
+  .tool-app {
     width: 100%;
   }
 }

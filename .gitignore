@@ -9,4 +9,3 @@ next-env.d.ts
 .env*
 test-results/
 playwright-report/
-surfside-handoff.zip

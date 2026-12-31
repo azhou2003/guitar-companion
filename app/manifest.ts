@@ -15,8 +15,8 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#4d9e93",
     theme_color: "#30786f",
     icons: [
-      { src: "/surfside-192.png", sizes: "192x192", type: "image/png" },
-      { src: "/surfside-512.png", sizes: "512x512", type: "image/png" },
+      { src: "/guitar-companion-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/guitar-companion-512.png", sizes: "512x512", type: "image/png" },
     ],
   };
 }
