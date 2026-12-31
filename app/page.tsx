@@ -44,7 +44,7 @@ export default function Page() {
         <h1 className="title">
           <i />
           {view}
-          {view !== "Tuner" && <i />}
+          <i />
         </h1>
         <div className="screen">
           {view === "Tuner" && <Tuner />}

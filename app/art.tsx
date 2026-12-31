@@ -116,7 +116,7 @@ export function Head({
     ? "M123 343 L123 294 Q121 267 99 250 L142 51 C151 -14 237 3 226 59 C219 102 167 67 198 154 C225 219 190 246 197 294 L197 343 Z"
     : "M119 345 V297 Q117 259 91 245 L78 64 Q81 46 109 44 L160 12 L211 44 Q239 46 242 64 L229 245 Q203 259 201 297 V345 Z";
   return (
-    <svg className="head" viewBox="0 0 320 326">
+    <svg className="head" viewBox="-14 0 348 326">
       <defs>
         {[
           ["metal", "#393839", "#bbb", "#fff", "#727477", "#fdfbfa", "#444"],
@@ -190,7 +190,7 @@ export function Head({
               side = l || i < 3 ? -1 : 1,
               y = l ? 248 - k * 38 : 222 - Math.min(i, 5 - i) * 65,
               x = l ? 120 + k * 8 : 160 + side * (50 + (222 - y) * 0.064),
-              dx = x + side * 50,
+              labelX = x + side * 94,
               selected = i === active,
               done = tuned.includes(i),
               moving = selected && turn !== 0;
@@ -241,7 +241,7 @@ export function Head({
                     <rect
                       x="20"
                       y="-18"
-                      width="78"
+                      width="90"
                       height="36"
                       fill="transparent"
                       stroke="none"
@@ -291,7 +291,7 @@ export function Head({
                   )}
                 </g>
                 <g
-                  transform={`translate(${dx + side * 32} ${y}) scale(${l === 2 ? -1 : 1} 1)`}
+                  transform={`translate(${labelX} ${y}) scale(${l === 2 ? -1 : 1} 1)`}
                 >
                   <circle
                     r="16"
