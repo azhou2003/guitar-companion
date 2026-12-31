@@ -49,7 +49,7 @@ async function wireMicrophone(page: Page) {
 
 for (const [width, height] of [
   [320, 568],
-  [390, 844],
+  [393, 852],
   [430, 932],
 ]) {
   test(`phone layout at ${width} × ${height}`, async ({ page }) => {
@@ -69,6 +69,109 @@ for (const [width, height] of [
     }
   });
 }
+
+for (const { width, height, top, bottom, side } of [
+  { width: 375, height: 500, top: 59, bottom: 34, side: 0 },
+  { width: 852, height: 393, top: 0, bottom: 21, side: 59 },
+]) {
+  test(`phone bars fill a short viewport at ${width} × ${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(
+      page.locator('meta[name="apple-mobile-web-app-status-bar-style"]'),
+    ).toHaveAttribute("content", "black-translucent");
+    await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
+      "content",
+      /viewport-fit=cover/,
+    );
+    // Desktop browser emulation does not supply hardware safe-area insets.
+    await page.addStyleTag({
+      content: `article { --top: ${top}px; --bottom: ${bottom}px;
+        --left: ${side}px; --right: ${side}px; }`,
+    });
+
+    const title = page.locator("h1");
+    const footer = page.locator("footer");
+    await expect(title).toHaveCSS("padding-top", `${top}px`);
+    await expect(footer).toHaveCSS("padding-bottom", `${bottom}px`);
+    expect(await title.boundingBox()).toMatchObject({ x: 0, y: 0, width });
+    const tabs = await footer.boundingBox();
+    expect(tabs).toMatchObject({ x: 0, width });
+    expect(tabs!.y + tabs!.height).toBe(height);
+    const firstTab = await footer
+      .getByRole("button", { name: "Tuner" })
+      .boundingBox();
+    const lastTab = await footer
+      .getByRole("button", { name: "Practice" })
+      .boundingBox();
+    expect(firstTab!.x).toBeGreaterThanOrEqual(side);
+    expect(lastTab!.x + lastTab!.width).toBeLessThanOrEqual(width - side);
+    expect(lastTab!.y + lastTab!.height).toBe(height - bottom);
+
+    const screen = page.locator(".screen");
+    const headerBottom = (await title.boundingBox())!.height;
+    for (const view of ["Tuner", "Metronome", "Chords", "Practice"]) {
+      await footer.getByRole("button", { name: view }).click();
+      await expect(title).toHaveText(view);
+      for (const control of await screen
+        .locator("button, input")
+        .filter({ visible: true })
+        .all()) {
+        await expect(control).toBeInViewport({ ratio: 0.99 });
+        const bounds = (await control.boundingBox())!;
+        expect(bounds.y).toBeGreaterThanOrEqual(headerBottom);
+        expect(bounds.y + bounds.height).toBeLessThanOrEqual(tabs!.y);
+      }
+      expect(
+        await page.evaluate(() => document.documentElement.scrollHeight),
+      ).toBe(height);
+    }
+    for (const [view, button, dialog] of [
+      ["Tuner", /Headstock:/, "Headstock"],
+      ["Metronome", /Time signature:/, "Time signature"],
+      ["Chords", "Finger guide", "Finger guide"],
+      ["Practice", "Add item", "Add item"],
+    ] as const) {
+      await footer.getByRole("button", { name: view }).click();
+      await expect(title).toHaveText(view);
+      await page.getByRole("button", { name: button }).click();
+      const panel = page.getByRole("dialog", { name: dialog });
+      for (const control of await panel.locator("button, input").all()) {
+        await expect(control).toBeInViewport({ ratio: 0.99 });
+      }
+      await panel.getByRole("button", { name: `Close ${dialog}` }).click();
+    }
+    await page.getByRole("button", { name: "Start practice" }).click();
+    await expect(
+      page.getByRole("button", { name: "End practice" }),
+    ).toBeInViewport({ ratio: 0.99 });
+  });
+}
+
+test("only the routine list scrolls when it contains many exercises", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.addInitScript(() => {
+    const items = Array.from({ length: 20 }, (_, index) => ({
+      name: `Exercise ${index + 1}`,
+      s: 60,
+    }));
+    localStorage.setItem("items2", JSON.stringify(items));
+  });
+  await page.goto("/#practice");
+  const lastExercise = page.getByRole("button", { name: /Exercise 20/ });
+  await expect(lastExercise).not.toBeInViewport();
+  await lastExercise.scrollIntoViewIfNeeded();
+  await expect(lastExercise).toBeInViewport({ ratio: 0.99 });
+  await expect(
+    page.getByRole("button", { name: "Start practice" }),
+  ).toBeInViewport({ ratio: 0.99 });
+  await expect(page.locator("footer")).toBeInViewport({ ratio: 0.99 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
 
 test("live pitch tracks all six strings, gates direction and releases the microphone", async ({
   page,
