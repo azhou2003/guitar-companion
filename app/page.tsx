@@ -40,7 +40,7 @@ export default function Page() {
   }, []);
   return (
     <main data-offline-ready={offline}>
-      <article aria-label="Guitar Companion · Surfside">
+      <article aria-label="Guitar Companion">
         <h1 className="title">
           <i />
           {view}

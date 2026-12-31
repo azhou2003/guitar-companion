@@ -1,4 +1,4 @@
-# Guitar Companion · Surfside
+# Guitar Companion
 
 A mobile web app with a guitar tuner, metronome, chord reference, and practice notebook. Microphone audio is analyzed on-device and is never recorded, stored, or uploaded.
 
