@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   Mic,
   Play,
@@ -233,6 +239,17 @@ export function Tuner() {
       ? (pitch - openStrings[active]) * 100
       : null;
   const inTune = cents !== null && Math.abs(cents) <= 5;
+  const complete = running && tuned.length === notes.length;
+  const [showFinish, setShowFinish] = useState(false);
+  useEffect(() => {
+    setShowFinish(complete);
+    if (!complete) return;
+    const timer = window.setTimeout(() => setShowFinish(false), 2200);
+    return () => window.clearTimeout(timer);
+  }, [complete]);
+  const drifted =
+    cents !== null && Math.abs(cents) > 10 && Math.abs(cents) <= 150;
+  const chime = useEffectEvent(input.confirm);
   const eligibleTurn = cents !== null && !inTune && Math.abs(cents) <= 200;
   const turn =
     eligibleTurn && !open ? Math.sign(cents) * (reverse ? -1 : 1) : 0;
@@ -246,13 +263,26 @@ export function Tuner() {
           : "Lower pitch";
   useEffect(() => {
     if (!running) {
-      setTuned([]);
-    } else if (inTune && active !== -1) {
-      setTuned((values) =>
-        values.includes(active) ? values : [...values, active],
-      );
+      if (tuned.length) setTuned([]);
+      return;
     }
-  }, [active, inTune, running]);
+    if (active === -1) return;
+    const done = tuned.includes(active);
+    // Require a steady pitch and allow a little drift before clearing a check.
+    if (done ? !drifted : !inTune) return;
+    const timer = window.setTimeout(
+      () => {
+        if (done) {
+          setTuned(tuned.filter((i) => i !== active));
+        } else {
+          setTuned([...tuned, active]);
+          chime(tuned.length + 1 === notes.length);
+        }
+      },
+      done ? 450 : 240,
+    );
+    return () => window.clearTimeout(timer);
+  }, [active, inTune, running, tuned, drifted]);
   function selectTarget(manual: number, string: number) {
     save({ ...settings, manual, string });
     if (manual && (settings.manual !== manual || settings.string !== string)) {
@@ -277,6 +307,7 @@ export function Tuner() {
               : "—"
         }
         status={status}
+        confirmed={inTune && tuned.includes(active)}
         listening={running}
         target={manual ? notes[string] : undefined}
         turn={turn}
@@ -289,6 +320,11 @@ export function Tuner() {
           turn={turn}
           tuned={tuned}
         />
+        {complete && showFinish && (
+          <div className="tuning-finish" role="status">
+            All six strings in tune!
+          </div>
+        )}
       </div>
       <div className="tune-controls">
         <Toggle
