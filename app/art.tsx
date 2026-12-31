@@ -341,6 +341,8 @@ export function Meter({
   confirmed,
   note,
   cents: c,
+  heldCents,
+  inTune,
   status,
   listening,
   target,
@@ -349,18 +351,27 @@ export function Meter({
   confirmed?: boolean;
   note: string;
   cents: number | null;
+  heldCents?: number;
+  inTune: boolean;
   status: string;
   listening: boolean;
   target?: string;
   turn: number;
 }) {
-  const rounded = c === null ? null : Math.round(Math.abs(c));
+  const offset = c ?? heldCents;
+  const magnitude = Math.abs(offset ?? 0);
+  const rounded = Math.round(magnitude);
   const signed =
-    rounded === null
+    offset === undefined
       ? null
       : rounded === 0
         ? "0"
-        : `${c! < 0 ? "−" : "+"}${rounded}`;
+        : `${offset < 0 ? "−" : "+"}${rounded}`;
+  // Match the meter's ±50 cent scale, with a dark gold that reads on cream.
+  const severity = Math.max(0, Math.min(1, (magnitude - 5) / 45));
+  const offsetColor = inTune
+    ? "currentColor"
+    : `hsl(${45 * (1 - severity)} 94% ${28 + 12 * severity}%)`;
   const direction =
     turn < 0
       ? ", top edge away from you"
@@ -375,6 +386,7 @@ export function Meter({
         note,
         target && `target ${target}`,
         signed !== null && `${signed} cents`,
+        heldCents !== undefined && "last reading",
         status + direction,
       ]
         .filter(Boolean)
@@ -436,7 +448,7 @@ export function Meter({
             fontSize="18"
             fontWeight="bold"
             textAnchor="middle"
-            fill="currentColor"
+            fill={offsetColor}
           >
             {signed}¢
           </text>

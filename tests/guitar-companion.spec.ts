@@ -306,6 +306,12 @@ test("live pitch tracks all six strings, shows peg direction and releases the mi
     "aria-label",
     /top edge away/,
   );
+  await page.evaluate(() => window.playIntoMic([]));
+  await expect(meter).toHaveAttribute(
+    "aria-label",
+    "E₂, −20 cents, last reading",
+  );
+  await expect(page.locator(".object [stroke-dashoffset]")).toHaveCount(0);
   await page.evaluate(() => window.playIntoMic([40], 20));
   await expect(page.locator(".meter")).toHaveAttribute(
     "aria-label",
@@ -372,8 +378,13 @@ test("live pitch tracks all six strings, shows peg direction and releases the mi
     page.getByRole("button", { name: /A₂, top edge/ }),
   ).toHaveAttribute("aria-pressed", "true");
   await page.evaluate(() => window.playIntoMic([]));
-  await expect(meter).toHaveAttribute("aria-label", "A₂, target A₂");
+  await expect(meter).toHaveAttribute(
+    "aria-label",
+    "B♭₂, target A₂, +100 cents, last reading",
+  );
   await expect(page.locator(".object [stroke-dashoffset]")).toHaveCount(0);
+  await page.locator(".object").getByText("D₃", { exact: true }).click();
+  await expect(meter).toHaveAttribute("aria-label", "D₃, target D₃");
   await page.getByText("Stop tuning").click();
   await expect
     .poll(() => page.evaluate(() => window.micTracks[0].readyState))
@@ -470,7 +481,10 @@ test("quiet recorded guitar plucks select the correct peg and tuning direction",
       new RegExp(`^${note}`),
     );
   }
-  await expect(page.locator(".meter")).toHaveAttribute("aria-label", "—");
+  await expect(page.locator(".meter")).toHaveAttribute(
+    "aria-label",
+    /^E₄, \+\d+ cents, last reading$/,
+  );
 });
 
 test("tempo controls, meter groups and leaving playback", async ({ page }) => {
