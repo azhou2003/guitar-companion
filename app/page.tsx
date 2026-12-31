@@ -31,9 +31,11 @@ export default function Page() {
   useEffect(() => {
     const display = window.matchMedia("(display-mode: standalone)");
     function sync() {
-      const standalone =
+      const standalone = Boolean(
         display.matches ||
-        (navigator as Navigator & { standalone?: boolean }).standalone;
+        (navigator as Navigator & { standalone?: boolean }).standalone,
+      );
+      document.documentElement.toggleAttribute("data-standalone", standalone);
       change(
         tools.find((tool) => location.hash === "#" + tool.toLowerCase()) ??
           (standalone || new URLSearchParams(location.search).has("app")
@@ -49,6 +51,7 @@ export default function Page() {
       window.removeEventListener("hashchange", sync);
       window.removeEventListener("pageshow", sync);
       display.removeEventListener("change", sync);
+      document.documentElement.removeAttribute("data-standalone");
     };
   }, []);
   if (!view) return <Landing offline={offline} />;

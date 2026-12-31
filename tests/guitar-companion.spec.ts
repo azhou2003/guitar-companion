@@ -114,6 +114,14 @@ for (const { width, height, top, bottom, side } of [
       "content",
       /viewport-fit=cover/,
     );
+    await expect(page.locator("html")).toHaveAttribute("data-standalone", "");
+    expect(
+      await page.evaluate(() => ({
+        viewport: window.innerHeight,
+        html: document.documentElement.getBoundingClientRect().height,
+        body: document.body.getBoundingClientRect().height,
+      })),
+    ).toEqual({ viewport: height, html: height, body: height });
     // Desktop browser emulation does not supply hardware safe-area insets.
     await page.addStyleTag({
       content: `article { --top: ${top}px; --bottom: ${bottom}px;
