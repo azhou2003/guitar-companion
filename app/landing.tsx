@@ -79,6 +79,7 @@ export function Landing({ offline }: { offline: boolean }) {
           <Meter
             note="E₂"
             cents={0}
+            inTune
             status="In tune"
             listening={false}
             turn={0}

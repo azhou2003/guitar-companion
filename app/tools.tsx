@@ -239,6 +239,21 @@ export function Tuner() {
       ? (pitch - openStrings[active]) * 100
       : null;
   const inTune = cents !== null && Math.abs(cents) <= 5;
+  const [lastOffset, setLastOffset] = useState<{
+    note: string;
+    cents: number;
+  } | null>(null);
+  const detectedNote = pitch === null ? null : noteName(Math.round(pitch));
+  useEffect(() => {
+    if (!running) {
+      setLastOffset(null);
+    } else if (detectedNote !== null) {
+      setLastOffset(
+        cents !== null && !inTune ? { note: detectedNote, cents } : null,
+      );
+    }
+  }, [running, detectedNote, cents, inTune]);
+  const heldOffset = running && pitch === null ? lastOffset : null;
   const complete = running && tuned.length === notes.length;
   const [showFinish, setShowFinish] = useState(false);
   useEffect(() => {
@@ -284,6 +299,9 @@ export function Tuner() {
     return () => window.clearTimeout(timer);
   }, [active, inTune, running, tuned, drifted]);
   function selectTarget(manual: number, string: number) {
+    if (settings.manual !== manual || settings.string !== string) {
+      setLastOffset(null);
+    }
     save({ ...settings, manual, string });
     if (manual && (settings.manual !== manual || settings.string !== string)) {
       setTuned((values) => values.filter((i) => i !== string));
@@ -299,12 +317,12 @@ export function Tuner() {
       {input.error && <MicProblem error={input.error} close={input.dismiss} />}
       <Meter
         cents={cents}
+        heldCents={heldOffset?.cents}
+        inTune={inTune}
         note={
-          pitch !== null
-            ? noteName(Math.round(pitch))
-            : manual || !running
-              ? notes[active]
-              : "—"
+          detectedNote ??
+          heldOffset?.note ??
+          (manual || !running ? notes[active] : "—")
         }
         status={status}
         confirmed={inTune && tuned.includes(active)}
