@@ -8,7 +8,10 @@ export const metadata = {
   title: "Guitar Companion",
   description:
     "A guitar tuner, metronome, chord reference and practice notebook that work offline.",
-  appleWebApp: { title: "Guitar Companion" },
+  appleWebApp: {
+    title: "Guitar Companion",
+    statusBarStyle: "black-translucent",
+  },
 };
 export const viewport = { viewportFit: "cover", themeColor: "#30786f" };
 export default function Layout({ children }: { children: React.ReactNode }) {

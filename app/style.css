@@ -1,6 +1,9 @@
 * {
   box-sizing: border-box;
 }
+html {
+  overscroll-behavior: none;
+}
 body {
   margin: 0;
   display: grid;
@@ -56,10 +59,10 @@ strong {
 article {
   --shadow: inset 0 1px 1px #fff9, inset 0 -2px 2px #0004, 0 2px 3px #000a;
   position: relative;
-  height: clamp(590px, calc(100dvh - 74px), 880px);
+  height: min(100dvh, clamp(590px, calc(100dvh - 74px), 880px));
   border-radius: 8cqw;
   border: 4px solid #224740;
-  overflow: hidden;
+  overflow: clip;
   color: var(--ink);
   box-shadow:
     0 2px 3px #0005,
@@ -84,28 +87,20 @@ article {
   background-blend-mode: normal, soft-light;
   --top: 0px;
   --bottom: 0px;
+  --left: 0px;
+  --right: 0px;
+  --gutter: 0px;
   --header-height: clamp(53px, 16cqw, 70px);
-}
-@media (max-width: 520px) {
-  main {
-    width: 100%;
-  }
-  article {
-    --top: env(safe-area-inset-top, 0px);
-    --bottom: env(safe-area-inset-bottom, 0px);
-    height: 100dvh;
-    min-height: calc(540px + var(--top) + var(--bottom));
-    border: none;
-    border-radius: 0;
-  }
 }
 footer,
 .title {
   background-blend-mode: normal, soft-light;
 }
 .title {
+  flex-shrink: 0;
   height: calc(var(--header-height) + var(--top));
   padding-top: var(--top);
+  padding-inline: max(var(--left), var(--right));
   justify-content: center;
   background: var(--bar);
   font: 400 8.5cqw var(--face);
@@ -119,7 +114,7 @@ footer,
 }
 .title i {
   position: absolute;
-  left: 6%;
+  left: calc(max(var(--left), var(--gutter)) + 6cqw);
   border-radius: 50%;
   width: 13px;
   height: 13px;
@@ -138,7 +133,7 @@ footer,
 }
 .title i + i {
   left: auto;
-  right: 6%;
+  right: calc(max(var(--right), var(--gutter)) + 6cqw);
 }
 .screen,
 .session {
@@ -149,6 +144,10 @@ footer,
   min-height: 0;
   gap: 3.2cqw;
   padding: 5cqw 5.5cqw;
+}
+.screen {
+  padding-inline: max(calc(var(--gutter) + 5.5cqw), var(--left))
+    max(calc(var(--gutter) + 5.5cqw), var(--right));
 }
 .meter {
   width: 100%;
@@ -235,8 +234,11 @@ button svg {
   width: 1em;
 }
 footer {
+  flex-shrink: 0;
   height: calc(clamp(70px, 21cqw, 94px) + var(--bottom));
   padding-bottom: var(--bottom);
+  padding-inline: max(var(--gutter), var(--left))
+    max(var(--gutter), var(--right));
   background: var(--bar);
   box-shadow:
     0 -2px 6px #0008,
@@ -485,13 +487,14 @@ input[type="range"] {
   background: #100b067a;
   display: flex;
   align-items: center;
-  padding: max(4cqw, var(--top)) 4cqw max(4cqw, var(--bottom));
+  padding-block: max(4cqw, var(--top)) max(4cqw, var(--bottom));
+  padding-inline: max(calc(var(--gutter) + 4cqw), var(--left))
+    max(calc(var(--gutter) + 4cqw), var(--right));
   backdrop-filter: blur(4px);
 }
 .panel {
   width: 100%;
   max-height: 100%;
-  overflow: auto;
   border-radius: 5cqw;
   padding: 4.5cqw;
   display: flex;
@@ -583,8 +586,17 @@ input[type="range"] {
   width: 13cqw;
   height: 13cqw;
 }
+.panel:has(.winding) {
+  height: min(100%, 168cqw);
+}
+.panel > .winding {
+  flex: 1 1 0;
+  min-height: 0;
+}
 .winding .head {
-  height: 52cqw;
+  width: 100%;
+  height: 100%;
+  max-height: 52cqw;
 }
 .legend {
   grid-template-columns: repeat(2, 1fr);
@@ -829,16 +841,16 @@ input[type="range"] {
   width: 100%;
   background: #1b514dac;
   border-radius: 20px;
-  overflow: auto;
 }
 .session strong {
   font:
     700 8cqw/1.05 Caveat,
     cursive;
   text-align: center;
-  display: block;
-  overflow: auto;
-  max-height: 20cqw;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: clip;
 }
 .session .primary {
   margin-top: 2cqw;
@@ -889,6 +901,125 @@ strong {
 .compact:has(button + button) strong {
   flex-basis: 80%;
 }
+@media (max-width: 520px) {
+  main {
+    width: 100%;
+  }
+}
+@media (max-width: 520px), (max-height: 520px) and (pointer: coarse) {
+  html {
+    background: #30786f;
+  }
+  article {
+    --top: env(safe-area-inset-top, 0px);
+    --bottom: env(safe-area-inset-bottom, 0px);
+    --left: env(safe-area-inset-left, 0px);
+    --right: env(safe-area-inset-right, 0px);
+    height: 100vh;
+    height: 100dvh;
+    border: none;
+    border-radius: 0;
+  }
+}
+@media (width > 520px) and (max-height: 520px) and (pointer: coarse) {
+  article {
+    /* Keep the controls phone-sized while the case and bars reach both edges. */
+    --gutter: calc((100vw - 100cqw) / 2);
+    width: 100vw;
+    margin-inline: calc(-1 * var(--gutter));
+  }
+  .screen {
+    --gutter: 0px;
+    padding-inline: max(5.5cqw, var(--left)) max(5.5cqw, var(--right));
+  }
+  .screen:has(.object) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: max-content;
+    align-content: center;
+    justify-items: center;
+  }
+  .screen:has(.object) > :not(.object, .shade) {
+    grid-column: 2;
+  }
+  .screen > .object {
+    grid-area: 1 / 1 / span 8;
+    align-self: stretch;
+    /* Artwork fills the space established by the controls. */
+    contain: size;
+    width: 100%;
+  }
+  .screen .meter {
+    width: 60%;
+  }
+  .screen .compact {
+    width: 100%;
+  }
+  .notebook {
+    max-width: 145cqw;
+  }
+  .session {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-items: center;
+    padding-block: 2cqw;
+  }
+  .session b {
+    grid-area: 1 / 1 / span 5;
+    align-self: center;
+  }
+  .session > :not(b) {
+    grid-column: 2;
+  }
+  .shade {
+    --gutter: 0px;
+    justify-content: center;
+  }
+  .panel {
+    max-width: 145cqw;
+  }
+  .panel:has(.winding) {
+    height: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto repeat(5, minmax(0, auto));
+    align-items: center;
+  }
+  .panel:has(.winding) > :not(.panel-title, .winding) {
+    grid-column: 2;
+  }
+  .panel:has(.winding) .panel-title {
+    grid-column: 1 / -1;
+  }
+  .winding {
+    grid-area: 2 / 1 / span 5;
+    align-self: stretch;
+  }
+}
+@media (max-height: 520px) {
+  .notebook {
+    --line: clamp(24px, 7.5cqw, 32px);
+    margin-block: 2cqw 0;
+  }
+  .paper {
+    padding-top: 1cqw;
+  }
+  .paper h3 {
+    font-size: 7cqw;
+    margin-bottom: 2cqw;
+  }
+  .sum {
+    margin-top: 2cqw;
+  }
+  .screen .session {
+    padding-block: 2cqw;
+    gap: 2cqw;
+  }
+  .screen .session b {
+    width: min(44cqw, 24dvh);
+    height: min(44cqw, 24dvh);
+  }
+}
 @media (max-height: 720px) {
   .screen {
     gap: 2cqw;
@@ -899,9 +1030,6 @@ strong {
   }
   .panel {
     gap: 2.5cqw;
-  }
-  .winding .head {
-    height: min(44cqw, 24dvh);
   }
   .session b {
     width: 44cqw;
