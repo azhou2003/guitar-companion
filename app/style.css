@@ -164,6 +164,57 @@ footer,
   display: block;
   width: 100%;
 }
+.meter.confirmed {
+  background: #e2f8d6;
+  outline-color: #64db99;
+  color: #126342;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tuned-check {
+    animation: tuned-pulse 550ms ease-out;
+  }
+  .tuning-finish {
+    animation: tuning-finish 2.2s ease-out both;
+  }
+  @keyframes tuning-finish {
+    0% {
+      opacity: 0;
+      transform: translateY(8px) scale(0.94);
+    }
+    10%,
+    85% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes tuned-pulse {
+    30% {
+      filter: drop-shadow(0 0 9px #64ffae);
+      scale: 1.04;
+    }
+  }
+}
+.object:has(.tuning-finish) {
+  position: relative;
+}
+.tuning-finish {
+  position: absolute;
+  pointer-events: none;
+  padding: 10px 22px;
+  border: 2px solid var(--light);
+  border-radius: 30px;
+  background: linear-gradient(#205951, #123c36);
+  box-shadow:
+    0 4px 12px #160d0699,
+    inset 0 1px 2px #ffffff44;
+  color: var(--trim);
+  font: clamp(20px, 6cqw, 25px) var(--face);
+  text-shadow: 0 2px 1px #0005;
+}
 .object {
   flex: 1;
   min-height: 0;

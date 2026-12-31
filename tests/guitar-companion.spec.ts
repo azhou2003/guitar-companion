@@ -314,7 +314,10 @@ test("live pitch tracks all six strings, shows peg direction and releases the mi
   await page.locator(".pick-shape").click();
   await dialog.getByRole("switch", { name: "Reverse direction" }).click();
   await dialog.getByText("Done").click();
-  await expect(meter).toHaveAttribute("aria-label", /Lower pitch, top edge away/);
+  await expect(meter).toHaveAttribute(
+    "aria-label",
+    /Lower pitch, top edge away/,
+  );
   await page.evaluate(() => window.playIntoMic([40], -6));
   await expect(page.locator(".meter")).toHaveAttribute(
     "aria-label",
@@ -352,6 +355,13 @@ test("live pitch tracks all six strings, shows peg direction and releases the mi
       page.getByRole("button", { name: `${note}, in tune` }),
     ).toHaveAttribute("aria-pressed", "true");
   }
+  const finish = page.getByText("All six strings in tune!");
+  await expect(finish).toBeVisible();
+  await expect(meter).toHaveAttribute("aria-label", /E₄, .*In tune/);
+  await page.evaluate(() => window.playIntoMic([]));
+  await expect(meter).toHaveAttribute("aria-label", "—");
+  await expect(finish).toBeHidden();
+  await expect(page.locator(".tuned-check")).toHaveCount(6);
   await page.locator(".object").getByText("A₂", { exact: true }).click();
   await page.evaluate(() => window.playIntoMic([46]));
   await expect(page.locator(".meter")).toHaveAttribute(

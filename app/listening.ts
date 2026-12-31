@@ -23,8 +23,12 @@ export const noteName = (midi: number) =>
 
 export function useTunerInput() {
   const analysis = useRef<ReturnType<typeof createTuner> | null>(null);
+  const context = useRef<BaseAudioContext | null>(null);
+  const ignoreUntil = useRef(0);
   const [reading, setReading] = useState<number | null>(null);
   const mic = useMicrophone(tunerSize, (analyser) => {
+    context.current = analyser.context;
+    if (analyser.context.currentTime < ignoreUntil.current) return true;
     const data = (analysis.current ??= createTuner(
       analyser.context.sampleRate,
     ));
@@ -34,8 +38,30 @@ export function useTunerInput() {
   });
   return {
     ...mic,
+    confirm: (complete: boolean) => {
+      const audio = context.current;
+      if (!audio || audio.state !== "running") return;
+      const now = audio.currentTime;
+      const tones = complete ? [76, 80, 83] : [76];
+      tones.forEach((note, i) => {
+        const start = now + i * 0.115;
+        const end = start + (complete ? 0.38 : 0.2);
+        const tone = audio.createOscillator();
+        const volume = audio.createGain();
+        tone.frequency.value = frequency(note);
+        volume.gain.setValueAtTime(0, start);
+        volume.gain.linearRampToValueAtTime(0.065, start + 0.009);
+        volume.gain.exponentialRampToValueAtTime(0.0001, end);
+        tone.connect(volume).connect(audio.destination);
+        tone.start(start);
+        tone.stop(end);
+        // Let the microphone analysis window clear the speaker sound.
+        ignoreUntil.current = end + 0.13;
+      });
+    },
     reading: mic.state === "listening" ? reading : null,
     start: () => {
+      ignoreUntil.current = 0;
       analysis.current = null;
       setReading(null);
       return mic.start();

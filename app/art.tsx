@@ -313,6 +313,7 @@ export function Head({
                     transform={`translate(${x} ${y}) scale(${l === 2 ? -1 : 1} 1)`}
                   >
                     <circle
+                      className="tuned-check"
                       r="16"
                       fill="#137047"
                       stroke="#b8ffd6"
@@ -337,6 +338,7 @@ export function Head({
 }
 
 export function Meter({
+  confirmed,
   note,
   cents: c,
   status,
@@ -344,6 +346,7 @@ export function Meter({
   target,
   turn,
 }: {
+  confirmed?: boolean;
   note: string;
   cents: number | null;
   status: string;
@@ -366,7 +369,7 @@ export function Meter({
         : "";
   return (
     <div
-      className="meter"
+      className={confirmed ? "meter confirmed" : "meter"}
       role="status"
       aria-label={[
         note,
@@ -403,7 +406,7 @@ export function Meter({
         })}
         {(c !== null || !listening) && (
           <path
-            fill="#c1422c"
+            fill={confirmed ? "#137047" : "#c1422c"}
             transform={`translate(${150 + Math.max(-50, Math.min(50, c ?? 0)) * 2.56})`}
             d="M-6 9 H6 L0 20Z M-2 20 H2 V37 H-2Z"
           />
