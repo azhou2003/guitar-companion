@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { frequency, openStrings } from "./listening";
+import { frequency } from "./listening";
+import { openStrings } from "./tuner";
 
 let audio: AudioContext | undefined;
 
