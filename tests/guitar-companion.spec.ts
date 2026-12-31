@@ -92,14 +92,21 @@ for (const [width, height] of [
 }
 
 for (const { width, height, top, bottom, side } of [
+  { width: 320, height: 568, top: 20, bottom: 0, side: 0 },
+  { width: 393, height: 852, top: 59, bottom: 34, side: 0 },
+  { width: 440, height: 956, top: 62, bottom: 34, side: 0 },
+  { width: 600, height: 900, top: 24, bottom: 24, side: 0 },
   { width: 375, height: 500, top: 59, bottom: 34, side: 0 },
   { width: 852, height: 393, top: 0, bottom: 21, side: 59 },
 ]) {
-  test(`phone bars fill a short viewport at ${width} × ${height}`, async ({
+  test(`installed app fills the viewport at ${width} × ${height}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
-    await page.goto("/#tuner");
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, "standalone", { value: true }),
+    );
+    await page.goto("/");
     await expect(
       page.locator('meta[name="apple-mobile-web-app-status-bar-style"]'),
     ).toHaveAttribute("content", "black-translucent");
@@ -116,7 +123,10 @@ for (const { width, height, top, bottom, side } of [
     const title = page.locator("h1");
     const footer = page.locator("footer");
     await expect(title).toHaveCSS("padding-top", `${top}px`);
-    await expect(footer).toHaveCSS("padding-bottom", `${bottom}px`);
+    await expect(footer.locator("button").first()).toHaveCSS(
+      "padding-bottom",
+      `${bottom}px`,
+    );
     expect(await title.boundingBox()).toMatchObject({ x: 0, y: 0, width });
     const tabs = await footer.boundingBox();
     expect(tabs).toMatchObject({ x: 0, width });
@@ -129,7 +139,15 @@ for (const { width, height, top, bottom, side } of [
       .boundingBox();
     expect(firstTab!.x).toBeGreaterThanOrEqual(side);
     expect(lastTab!.x + lastTab!.width).toBeLessThanOrEqual(width - side);
-    expect(lastTab!.y + lastTab!.height).toBe(height - bottom);
+    expect(lastTab!.y + lastTab!.height).toBe(height);
+    for (const tab of await footer.getByRole("button").all()) {
+      const labelBottom = await tab.evaluate((button) => {
+        const range = document.createRange();
+        range.selectNodeContents(button.lastChild!);
+        return range.getBoundingClientRect().bottom;
+      });
+      expect(labelBottom).toBeLessThanOrEqual(height - bottom);
+    }
 
     const screen = page.locator(".screen");
     const headerBottom = (await title.boundingBox())!.height;
@@ -170,6 +188,31 @@ for (const { width, height, top, bottom, side } of [
     ).toBeInViewport({ ratio: 0.99 });
   });
 }
+
+test("tabs stay flush after rotation and viewport resizing", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto("/?app");
+  const selected = page.locator('footer button[aria-pressed="true"]');
+  await expect(selected).toBeVisible();
+  for (const [width, height] of [
+    [852, 393],
+    [393, 805],
+    [393, 852],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(async () => {
+        const tab = (await selected.boundingBox())!;
+        return tab.y + tab.height;
+      })
+      .toBe(height);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight),
+    ).toBe(height);
+  }
+});
 
 test("only the routine list scrolls when it contains many exercises", async ({
   page,
