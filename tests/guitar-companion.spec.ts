@@ -1,8 +1,10 @@
 import { test, expect, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
 declare global {
   interface Window {
     playIntoMic: (notes: number[], cents?: number) => Promise<void>;
+    pluckIntoMic: (wav: string, cents: number) => Promise<void>;
     micTracks: MediaStreamTrack[];
     clicks: { at: number; hz: number }[];
   }
@@ -15,7 +17,7 @@ async function wireMicrophone(page: Page) {
   await page.addInitScript(() => {
     let context: AudioContext;
     let destination: MediaStreamAudioDestinationNode;
-    let voices: OscillatorNode[] = [];
+    let voices: AudioScheduledSourceNode[] = [];
     window.micTracks = [];
     MediaDevices.prototype.getUserMedia = async () => {
       context ??= new AudioContext();
@@ -43,6 +45,26 @@ async function wireMicrophone(page: Page) {
           voices.push(voice);
         });
       });
+    };
+    window.pluckIntoMic = async (wav, cents) => {
+      await context.resume();
+      const source = context.createBufferSource();
+      const bytes = Uint8Array.from(atob(wav), (c) => c.charCodeAt(0));
+      source.buffer = await context.decodeAudioData(bytes.buffer);
+      source.playbackRate.value = 2 ** (cents / 1200);
+      // Simulate a quiet capture path with bass roll-off.
+      const level = context.createGain();
+      const peak = source.buffer
+        .getChannelData(0)
+        .reduce((max, value) => Math.max(max, Math.abs(value)), 0);
+      level.gain.value = 0.005 / peak;
+      const filter = context.createBiquadFilter();
+      filter.type = "highpass";
+      filter.frequency.value = 180;
+      source.connect(level).connect(filter).connect(destination);
+      voices.forEach((voice) => voice.stop());
+      voices = [source];
+      source.start();
     };
   });
 }
@@ -304,6 +326,12 @@ test("live pitch tracks all six strings, gates direction and releases the microp
     /\+4 cents, In tune/,
   );
   await expect(page.locator(".object [stroke-dashoffset]")).toHaveCount(0);
+  await page.evaluate(() => window.playIntoMic([40], -100));
+  await expect(meter).toHaveAttribute("aria-label", /−100 cents, Raise pitch/);
+  await expect(page.getByRole("button", { name: /^E₂,/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await page.evaluate(() => window.playIntoMic([42]));
   await expect(meter).toHaveAttribute("aria-label", "F♯₂");
   await expect(page.locator(".object [aria-pressed=true]")).toHaveCount(0);
@@ -356,6 +384,83 @@ test("live pitch tracks all six strings, gates direction and releases the microp
   await expect
     .poll(() => page.evaluate(() => window.micTracks[2].readyState))
     .toBe("ended");
+});
+
+test("Auto selects one peg at both edges of each range and clears it between strings", async ({
+  page,
+}) => {
+  await wireMicrophone(page);
+  await page.goto("/#tuner");
+  await page.getByText("Start tuning").click();
+  await expect.poll(() => page.evaluate(() => window.micTracks.length)).toBe(1);
+  const active = page.locator(".object [aria-pressed=true]");
+  const meter = page.locator(".meter");
+  for (const [midi, note] of [
+    [40, "E₂"],
+    [45, "A₂"],
+    [50, "D₃"],
+    [55, "G₃"],
+    [59, "B₃"],
+    [64, "E₄"],
+  ] as const) {
+    for (const cents of [-149, 149, 160]) {
+      await page.evaluate(
+        ({ midi, cents }) => window.playIntoMic([midi], cents),
+        {
+          midi,
+          cents,
+        },
+      );
+      if (cents === 160) {
+        // A real detected note, but no cents, direction or selected peg.
+        await expect(meter).toHaveAttribute("aria-label", /^[A-G][♯♭]?[₂₃₄]$/);
+        await expect(active).toHaveCount(0);
+      } else {
+        await expect(meter).toHaveAttribute(
+          "aria-label",
+          cents < 0 ? /−149 cents, Raise pitch/ : /\+149 cents, Lower pitch/,
+        );
+        await expect(active).toHaveCount(1);
+        await expect(active).toHaveAttribute(
+          "aria-label",
+          new RegExp(`^${note}`),
+        );
+      }
+    }
+  }
+});
+
+test("quiet recorded guitar plucks select the correct peg and tuning direction", async ({
+  page,
+}) => {
+  await wireMicrophone(page);
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "standalone", { value: true }),
+  );
+  await page.goto("/");
+  await page.getByText("Start tuning").click();
+  await expect.poll(() => page.evaluate(() => window.micTracks.length)).toBe(1);
+  for (const [index, file] of ["E2", "A2", "D3", "G3", "B3", "E4"].entries()) {
+    const note = ["E₂", "A₂", "D₃", "G₃", "B₃", "E₄"][index];
+    const wav = await readFile(`tests/fixtures/${file}.wav`, "base64");
+    const cents = index % 2 ? 25 : -25;
+    await page.evaluate(({ wav, cents }) => window.pluckIntoMic(wav, cents), {
+      wav,
+      cents,
+    });
+    await expect(page.locator(".meter")).toHaveAttribute(
+      "aria-label",
+      new RegExp(
+        `^${note}, ${cents < 0 ? "−\\d+ cents, Raise" : "\\+\\d+ cents, Lower"} pitch`,
+      ),
+      { timeout: 1100 },
+    );
+    await expect(page.locator(".object [aria-pressed=true]")).toHaveAttribute(
+      "aria-label",
+      new RegExp(`^${note}`),
+    );
+  }
+  await expect(page.locator(".meter")).toHaveAttribute("aria-label", "—");
 });
 
 test("tempo controls, meter groups and leaving playback", async ({ page }) => {

@@ -1,8 +1,7 @@
-import { PitchDetector } from "pitchy";
 import { useRef, useState } from "react";
 import { useMicrophone } from "./microphone";
+import { createTuner, tunerSize } from "./tuner";
 
-export const openStrings = [40, 45, 50, 55, 59, 64];
 export const frequency = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 const midiNote = (hz: number) => 69 + 12 * Math.log2(hz / 440);
 const pitchClasses = [
@@ -23,47 +22,14 @@ export const noteName = (midi: number) =>
   pitchClasses[midi % 12] + "₁₂₃₄₅₆"[Math.floor(midi / 12) - 2];
 
 export function useTunerInput() {
-  const size = 4096;
-  const analysis = useRef<{
-    samples: Float32Array<ArrayBuffer>;
-    detector: PitchDetector<Float32Array>;
-    recent: number[];
-  } | null>(null);
-  const [reading, setReading] = useState<number | "unstable" | null>(null);
-  const mic = useMicrophone(size, (analyser) => {
-    const data = (analysis.current ??= {
-      samples: new Float32Array(size),
-      detector: PitchDetector.forFloat32Array(size),
-      recent: [],
-    });
-    analyser.getFloatTimeDomainData(data.samples);
-    const rms = Math.sqrt(
-      data.samples.reduce((sum, x) => sum + x * x, 0) / size,
-    );
-    if (rms < 0.002) {
-      data.recent = [];
-      setReading(null);
-      return true;
-    }
-    const [hz, clarity] = data.detector.findPitch(
-      data.samples,
+  const analysis = useRef<ReturnType<typeof createTuner> | null>(null);
+  const [reading, setReading] = useState<number | null>(null);
+  const mic = useMicrophone(tunerSize, (analyser) => {
+    const data = (analysis.current ??= createTuner(
       analyser.context.sampleRate,
-    );
-    if (clarity < 0.94 || hz < 62 || hz > 420) {
-      data.recent = [];
-      setReading("unstable");
-      return true;
-    }
-    const note = midiNote(hz);
-    if (data.recent.some((prior) => Math.abs(prior - note) > 0.07))
-      data.recent = [];
-    data.recent.push(note);
-    if (data.recent.length > 3) data.recent.shift();
-    setReading(
-      data.recent.length === 3
-        ? data.recent.reduce((sum, n) => sum + n, 0) / 3
-        : "unstable",
-    );
+    ));
+    analyser.getFloatTimeDomainData(data.samples);
+    setReading(data.read());
     return true;
   });
   return {

@@ -4,7 +4,10 @@ export type MicError = "denied" | "unavailable";
 type MicState = "idle" | "requesting" | "listening";
 type Read = (analyser: AnalyserNode, elapsed: number) => boolean;
 
-export function useMicrophone(size: number, read: Read) {
+export function useMicrophone(
+  size: number | ((rate: number) => number),
+  read: Read,
+) {
   const [state, setState] = useState<MicState>("idle");
   const [error, setError] = useState<MicError | null>(null);
   const current = useRef<(() => void) | null>(null);
@@ -74,7 +77,8 @@ export function useMicrophone(size: number, read: Read) {
         return;
       }
       const analyser = context.createAnalyser();
-      analyser.fftSize = size;
+      analyser.fftSize =
+        typeof size === "number" ? size : size(context.sampleRate);
       analyser.smoothingTimeConstant = 0;
       source = context.createMediaStreamSource(stream);
       // The analyser is deliberately not connected to audio output.

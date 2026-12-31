@@ -15,12 +15,8 @@ import {
   X,
 } from "lucide-react";
 import { Head, Meter, Clock, notes } from "./art";
-import {
-  noteName,
-  openStrings,
-  useChordInput,
-  useTunerInput,
-} from "./listening";
+import { noteName, useChordInput, useTunerInput } from "./listening";
+import { autoString, openStrings } from "./tuner";
 import { useMetronome, useStrum } from "./playback";
 import type { MicError } from "./microphone";
 
@@ -235,22 +231,8 @@ export function Tuner() {
     [tuned, setTuned] = useState<number[]>([]);
   const input = useTunerInput();
   const running = input.state !== "idle";
-  const pitch = typeof input.reading === "number" ? input.reading : null;
-  const nearest =
-    pitch === null
-      ? -1
-      : openStrings.reduce(
-          (best, note, i) =>
-            Math.abs(note - pitch) < Math.abs(openStrings[best] - pitch)
-              ? i
-              : best,
-          0,
-        );
-  const plausible =
-    nearest >= 0 &&
-    pitch !== null &&
-    Math.abs(pitch - openStrings[nearest]) <= 0.65;
-  const active = manual ? string : !running ? 0 : plausible ? nearest : -1;
+  const pitch = input.reading;
+  const active = manual ? string : running ? autoString(pitch) : 0;
   const cents =
     pitch !== null && active !== -1
       ? (pitch - openStrings[active]) * 100
