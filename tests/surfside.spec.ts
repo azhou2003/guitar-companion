@@ -300,7 +300,8 @@ test("tempo controls, meter groups and leaving playback", async ({ page }) => {
   await expect(page.getByLabel("BPM slider")).toHaveValue("81");
   await page.getByLabel("Tempo", { exact: true }).fill("120");
   await expect(page.getByLabel("BPM slider")).toHaveValue("120");
-  await page.getByText("Start metronome").click();
+  const start = page.getByRole("button", { name: "Start", exact: true });
+  await start.click();
   await expect(page.locator(".beats .lit")).toHaveCount(1);
   await expect
     .poll(() => page.evaluate(() => window.clicks.length))
@@ -361,10 +362,10 @@ test("tempo controls, meter groups and leaving playback", async ({ page }) => {
   const stopped = await page.evaluate(() => window.clicks.length);
   await page.waitForTimeout(400);
   expect(await page.evaluate(() => window.clicks.length)).toBe(stopped);
-  await page.getByText("Start metronome").click();
+  await start.click();
   await page.locator("footer").getByText("Tuner").click();
   await page.locator("footer").getByText("Metronome").click();
-  await expect(page.getByText("Start metronome")).toBeVisible();
+  await expect(start).toBeVisible();
 });
 
 test("open and barre chords, mirror and finger legend", async ({ page }) => {
@@ -511,7 +512,7 @@ test("a complete production cache relaunches the four tools offline", async ({
   await offline.evaluate(() => window.playIntoMic([48, 52, 55, 60, 64]));
   await expect(offline.getByText("C matched ✓")).toBeVisible();
   await offline.locator("footer").getByText("Metronome").click();
-  await offline.getByText("Start metronome").click();
+  await offline.getByRole("button", { name: "Start", exact: true }).click();
   await expect(offline.locator(".beats .lit")).toHaveCount(1);
   await offline.locator("footer").getByText("Tuner").click();
   await offline.getByText("Start tuning").click();

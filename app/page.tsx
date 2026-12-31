@@ -14,7 +14,7 @@ function Mini({ tool }: { tool: Tool }) {
       {tool === "Tuner" ? (
         <Head layout={0} active={-1} />
       ) : tool === "Metronome" ? (
-        <Clock angle={20} />
+        <Clock />
       ) : tool === "Chords" ? (
         <i className="fret" />
       ) : (

@@ -453,72 +453,238 @@ export function Meter({
   );
 }
 
-export function Clock({
-  angle = 0,
-  bpm = 80,
-}: {
-  angle?: number;
-  bpm?: number;
-}) {
+export function Clock({ angle = 20, bpm }: { angle?: number; bpm?: number }) {
   const id = useId();
+  const finish = (name: string) => `url(#${id}-${name})`;
+  const scaleY = (tempo: number) => 39 + (tempo - 40) * 0.76;
+  const cabinet = "M51 275 103 12H197L249 275Z";
   return (
-    <svg className="clock" viewBox="0 0 300 300">
+    <svg className="clock" viewBox="0 0 300 300" aria-hidden>
       <defs>
-        <linearGradient id={id}>
-          <stop stopColor="#6b431c" />
-          <stop offset=".35" stopColor="#fff5cd" />
-          <stop offset=".69" stopColor="#da9f46" />
-          <stop offset="1" stopColor="#885629" />
+        <linearGradient id={`${id}-brass`}>
+          <stop stopColor="#573015" />
+          <stop offset=".09" stopColor="#c18a42" />
+          <stop offset=".23" stopColor="#fff4be" />
+          <stop offset=".38" stopColor="#dbac5e" />
+          <stop offset=".62" stopColor="#916029" />
+          <stop offset=".84" stopColor="#efc477" />
+          <stop offset="1" stopColor="#573216" />
         </linearGradient>
-      </defs>
-      <path
-        d="M40 290 L94 12 H206 L260 290Z"
-        fill="var(--case)"
-        stroke="#271804"
-        strokeWidth="5"
-      />
-      <path
-        d="M60 267 L104 24 H196 L240 267Z"
-        fill="#281f19"
-        stroke={`url(#${id})`}
-        strokeWidth="6"
-      />
-      <path d="M109 241 L133 34 H167 L191 241Z" fill="#ecdbad" />
-      {range(21).map((i) => (
-        <g key={i} transform={`translate(150 ${45 + 9 * i})`}>
-          <path d="M-15 0 H15" stroke="#6f5834" />
-          {i % 2 === 0 && (
-            <text x={27 + i * 0.9} y="4" fontSize="10" fill="#fff5d4">
-              {40 + 10 * i}
-            </text>
-          )}
+        <linearGradient id={`${id}-wood`}>
+          <stop stopColor="#34150d" />
+          <stop offset=".06" stopColor="#9d4226" />
+          <stop offset=".24" stopColor="#692313" />
+          <stop offset=".43" stopColor="#b7522c" />
+          <stop offset=".76" stopColor="#712512" />
+          <stop offset=".96" stopColor="#48150e" />
+          <stop offset="1" stopColor="#230e08" />
+        </linearGradient>
+        <pattern
+          id={`${id}-grain`}
+          width="23"
+          height="180"
+          patternUnits="userSpaceOnUse"
+        >
+          <path
+            d="M2 0C9 78 -3 95 2 180M9 0Q13 60 9 100T9 180M17 0C22 50 10 150 17 180M19 20Q14 120 20 165"
+            fill="none"
+            stroke="#180501"
+            opacity=".3"
+          />
+          <path
+            d="M5 0C12 78 0 95 5 180M14 12Q9 95 14 146"
+            fill="none"
+            stroke="#ffbc76"
+            opacity=".2"
+          />
+        </pattern>
+        <linearGradient id={`${id}-paper`}>
+          <stop stopColor="#876337" />
+          <stop offset=".15" stopColor="#ead4a2" />
+          <stop offset=".46" stopColor="#fff2c9" />
+          <stop offset=".87" stopColor="#d6b67e" />
+          <stop offset="1" stopColor="#78552d" />
+        </linearGradient>
+        <radialGradient id={`${id}-dial`} cy=".35">
+          <stop stopColor="#51382a" />
+          <stop offset="1" stopColor="#150d09" />
+        </radialGradient>
+        <g id={`${id}-screw`}>
+          <circle r="3" fill={finish("brass")} stroke="#351909" />
+          <path d="M-2 1 2 -1" stroke="#3b230f" />
         </g>
-      ))}
+      </defs>
+      {/* Winding key and rubber feet */}
+      <g fill={finish("brass")} stroke="#24150c">
+        <rect x="230" y="244" width="32" height="7" rx="2" />
+        <path
+          fillRule="evenodd"
+          d="M257 247C245 220 276 221 265 247C276 274 245 275 257 247ZM261 243C266 226 255 226 261 243ZM261 251C266 268 255 268 261 251Z"
+        />
+      </g>
+      <path d="M58 286h29l-3 11H61ZM213 286h29l-3 11h-23Z" fill="#160f0c" />
+      <path
+        d={cabinet}
+        fill={finish("wood")}
+        stroke="#210e07"
+        strokeWidth="3"
+      />
+      <path d={cabinet} fill={finish("grain")} />
+      <path
+        d="M54 271 105 14H195"
+        stroke="#ffba7b"
+        strokeWidth="2"
+        opacity=".65"
+        fill="none"
+      />
+      <path d="M245 271 195 14" stroke="#331207" strokeWidth="4" />
+      <rect
+        x="100"
+        y="7"
+        width="100"
+        height="10"
+        rx="3"
+        fill={finish("wood")}
+        stroke="#35160a"
+      />
+      <path
+        d="M102 9H198M102 16H198"
+        stroke={finish("brass")}
+        strokeWidth="2"
+      />
+      <path
+        d="M76 224 112 23H188L224 224Z"
+        fill={finish("dial")}
+        stroke={finish("brass")}
+        strokeWidth="4"
+      />
+      <path
+        d="M81 221 115 26H185L219 221Z"
+        stroke="#090502"
+        fill="none"
+        strokeWidth="3"
+      />
+      <rect
+        x="121"
+        y="29"
+        width="58"
+        height="176"
+        rx="2"
+        fill={finish("paper")}
+        stroke="#291709"
+      />
+      <g
+        fill="#382413"
+        fontSize="9"
+        fontFamily="Georgia, serif"
+        fontWeight="bold"
+      >
+        {range(41).map((i) => {
+          const value = 40 + i * 5;
+          const width = i % 2 ? 6 : 10;
+          return (
+            <g key={i} transform={`translate(150 ${scaleY(value)})`}>
+              <path
+                d={`M-${width} 0H${width}`}
+                stroke="#583e21"
+                strokeWidth=".8"
+              />
+              {i % 4 === 0 && (
+                <text x="-12" y="3" textAnchor="end">
+                  {value}
+                </text>
+              )}
+              {i % 4 === 2 && (
+                <text x="12" y="3">
+                  {value}
+                </text>
+              )}
+            </g>
+          );
+        })}
+      </g>
+      <path
+        d="M95 218H205"
+        stroke="#050301"
+        strokeWidth="7"
+        strokeLinecap="round"
+      />
+      <path d="M65 231H235M59 266H241" stroke="#331408" strokeWidth="3" />
+      <path d="M65 232H235M59 267H241" stroke="#ec955a" opacity=".65" />
+      <rect
+        x="102"
+        y="238"
+        width="96"
+        height="23"
+        rx="3"
+        fill={finish("brass")}
+        stroke="#351909"
+      />
+      <rect x="104" y="240" width="92" height="19" rx="2" fill="#321c11" />
+      {bpm !== undefined && (
+        <text
+          x="150"
+          y="255"
+          textAnchor="middle"
+          fontFamily="Lobster, cursive"
+          fontSize="15"
+          fill="#f4d08c"
+        >
+          Metronome
+        </text>
+      )}
+      <use href={`#${id}-screw`} x="111" y="249" />
+      <use href={`#${id}-screw`} x="189" y="249" />
       <g
         className="arm"
         style={{
-          transformOrigin: "150px 248px",
+          transformOrigin: "150px 218px",
           transform: `rotate(${angle}deg)`,
         }}
-        fill={`url(#${id})`}
+        fill={finish("brass")}
         stroke="#392513"
       >
-        <rect x="146" y="6" width="8" height="246" />
-        <path
-          d="M126 116 H174 L169 154 H131Z"
-          transform={`translate(0 ${(bpm - 140) * 0.9})`}
-        />
-        <circle cx="150" cy="248" r="14" />
+        <rect x="149" y="7" width="8" height="215" fill="#0006" stroke="none" />
+        <rect x="147" y="3" width="6" height="216" rx="2" />
+        <path d="M149 6V215" stroke="#fff2ca" opacity=".7" />
+        <g transform={`translate(150 ${scaleY(bpm ?? 80)})`}>
+          <path d="M-19 -10H23L18 17H-13Z" fill="#0006" stroke="none" />
+          <path d="M-21 -13H21L15 13H-15Z" />
+          <rect x="-22" y="-14" width="44" height="5" rx="1" />
+          <rect x="-16" y="10" width="32" height="4" rx="1" />
+          <path d="M-18 0H18" strokeWidth="2" />
+          <path d="M-18 1H18" stroke="#fff1bb" />
+          <rect x="-4" y="-14" width="8" height="28" rx="1" fill="#573b22" />
+          <rect x="-2" y="-13" width="4" height="26" />
+        </g>
+        <circle cx="150" cy="218" r="12" />
+        <circle cx="150" cy="218" r="8" fill="#372215" />
+        <circle cx="150" cy="218" r="6" />
+        <use href={`#${id}-screw`} x="150" y="218" />
       </g>
       <rect
-        x="32"
-        width="236"
-        height="22"
-        y="270"
-        rx="4"
-        fill="var(--case)"
-        stroke={`url(#${id})`}
-        strokeWidth="4"
+        x="46"
+        y="271"
+        width="208"
+        height="10"
+        rx="3"
+        fill={finish("wood")}
+        stroke="#341308"
+      />
+      <rect
+        x="41"
+        y="280"
+        width="218"
+        height="10"
+        rx="3"
+        fill={finish("wood")}
+        stroke="#210e08"
+        strokeWidth="2"
+      />
+      <path
+        d="M48 273H252M43 282H257"
+        stroke={finish("brass")}
+        strokeWidth="2"
       />
     </svg>
   );

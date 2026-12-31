@@ -397,7 +397,7 @@ export function Metronome() {
   }
   return (
     <>
-      <div className="row tempo">
+      <div className="tempo">
         <button
           aria-label="Decrease tempo"
           onClick={() => changeTempo(tempo - 1)}
@@ -433,17 +433,17 @@ export function Metronome() {
         >
           +
         </button>
+        <input
+          aria-label="BPM slider"
+          type="range"
+          min={40}
+          max={240}
+          value={tempo}
+          onChange={(e) => changeTempo(e.target.valueAsNumber)}
+        />
       </div>
-      <input
-        aria-label="BPM slider"
-        type="range"
-        min={40}
-        max={240}
-        value={tempo}
-        onChange={(e) => changeTempo(e.target.valueAsNumber)}
-      />
       <div className="object" style={{ transitionDuration: `${60 / tempo}s` }}>
-        <Clock bpm={tempo} angle={running ? (beat?.swing ?? 0) : 0} />
+        <Clock bpm={tempo} angle={running ? beat?.swing : undefined} />
       </div>
       <div className="beats">
         {Array.from({ length: count }, (_, i) => (
@@ -457,25 +457,20 @@ export function Metronome() {
           </b>
         ))}
       </div>
-      <button
-        className="plate signature"
-        aria-label={`Time signature: ${meter}`}
-        onClick={() => show(true)}
-      >
-        <b>{meter}</b>
-        <span>
-          {compound
-            ? "Dotted quarter"
-            : meter === "7/8"
-              ? "Eighth · 2+2+3"
-              : meter === "2/2"
-                ? "Half note"
-                : meter === "5/4"
-                  ? "Quarter · 3+2"
-                  : "Quarter note"}
-        </span>
-        <ChevronDown size={19} />
-      </button>
+      <div className="metronome-actions">
+        <button
+          className="plate signature"
+          aria-label={`Time signature: ${meter}`}
+          onClick={() => show(true)}
+        >
+          <b>{meter}</b>
+          <ChevronDown size={19} />
+        </button>
+        <button className="primary" onClick={toggle}>
+          {running ? <Square /> : <Play />}
+          {running ? "Stop" : "Start"}
+        </button>
+      </div>
       {choosing && (
         <Panel title="Time signature" close={() => show(false)}>
           <div className="choices">
@@ -514,10 +509,6 @@ export function Metronome() {
           Audio unavailable. Try again.
         </div>
       )}
-      <button className="primary" onClick={toggle}>
-        {running ? <Square /> : <Play />}
-        {running ? "Stop" : "Start metronome"}
-      </button>
     </>
   );
 }
