@@ -5,8 +5,8 @@ export const dynamic = "force-static";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Guitar Companion · Surfside",
-    short_name: "Surfside",
+    name: "Guitar Companion",
+    short_name: "Guitar Companion",
     description:
       "Guitar tuner, metronome, chord reference and practice notebook.",
     start_url: "/",
