@@ -1,0 +1,37 @@
+name: Content update
+description: Add or update chord shapes, practice notebook defaults, landing copy, or docs.
+title: "[Content]: "
+labels: ["documentation"]
+body:
+  - type: dropdown
+    id: content_type
+    attributes:
+      label: Content type
+      options:
+        - Chord shape / fingering (app/tools.tsx)
+        - Practice notebook defaults (app/tools.tsx)
+        - Landing page copy (app/landing.tsx)
+        - README / docs
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What content should be added or changed?
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Chord positions, fingerings, suggested copy, links, or other specifics.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: Chord names and fret positions are verified against a reliable reference.
+        - label: Public asset filenames and paths match exactly (case-sensitive).
+        - label: Copy stays consistent with on-device audio handling and offline behavior.
